@@ -2,6 +2,14 @@
 
 เว็บแชตภาษาไทยที่ใช้ OpenRouter รองรับหลายโมเดล, streaming response, สมัครสมาชิก/เข้าสู่ระบบ, SQLite chat history และ UI ธีมดำ-แดง
 
+## สไลด์นำเสนอ
+
+ชุดสไลด์ 8 หน้าสรุปภาพรวมและสถาปัตยกรรมของระบบ พร้อมไฟล์ PowerPoint/PDF และภาพตัวอย่างรายหน้า
+
+[![สไลด์ภาพรวมสถาปัตยกรรม KL4T Chatbot](./presentation/slides/slide-3.png)](./presentation/README.md)
+
+เปิดดูสไลด์ทั้งหมดได้ที่ **[presentation/README.md](./presentation/README.md)**
+
 ## เริ่มใช้งาน
 
 ต้องใช้ Node.js 22 ขึ้นไป เพราะใช้ `node:sqlite` แบบ built-in
