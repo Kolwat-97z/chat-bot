@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KL4T-GOD SYSTEM</title>
+<style>
+:root{
+  --red:#ff1f3d; --red2:#c4102a; --bg:#070708; --panel:#101013;
+  --line:#232327; --white:#f3f3f6; --muted:#86868f;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:'Segoe UI',system-ui,'Noto Sans Thai',sans-serif;
+  background:var(--bg);color:var(--white);min-height:100vh;overflow-x:hidden;
+}
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(circle at 50% 0%,rgba(255,31,61,.20),transparent 55%),
+    radial-gradient(circle at 100% 100%,rgba(255,31,61,.08),transparent 50%),
+    linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px) 0 0/100% 44px,
+    linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px) 0 0/44px 100%;
+}
+.wrap{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:24px 18px 60px}
+
+/* ===== LOCK ===== */
+#lock{
+  position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 40%,#150408,#07070a 70%);padding:20px;
+}
+#lock.hide{display:none}
+.lock-card{
+  width:100%;max-width:420px;background:linear-gradient(160deg,#141417,#0b0b0e);
+  border:1px solid var(--line);border-radius:20px;padding:38px 28px;text-align:center;
+  box-shadow:0 0 0 1px rgba(255,31,61,.15),0 24px 70px rgba(255,31,61,.18);
+  animation:pop .45s cubic-bezier(.2,.9,.3,1.2);
+}
+@keyframes pop{from{opacity:0;transform:scale(.9) translateY(14px)}to{opacity:1;transform:none}}
+.lock-icon{font-size:52px;animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+.lock-card h1{font-size:22px;margin:12px 0 6px;letter-spacing:.5px}
+.lock-card p{color:var(--muted);font-size:14px;margin-bottom:22px}
+#pwInput{
+  width:100%;padding:14px 16px;border-radius:12px;border:1px solid var(--line);
+  background:#08080a;color:var(--white);font-size:16px;letter-spacing:3px;text-align:center;
+  outline:none;transition:.2s;font-family:inherit;
+}
+#pwInput:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(255,31,61,.18)}
+#lockForm button{
+  width:100%;margin-top:12px;padding:14px;border:0;border-radius:12px;cursor:pointer;
+  background:linear-gradient(135deg,var(--red),var(--red2));color:#fff;font-weight:700;
+  font-size:15px;letter-spacing:.5px;font-family:inherit;transition:.2s;
+}
+#lockForm button:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(255,31,61,.4)}
+#lockMsg{margin-top:14px;font-size:13px;min-height:18px;font-weight:600}
+.err{color:var(--red)}.ok{color:#26e07f}
+.credit{margin-top:26px;font-size:11px;letter-spacing:2px;color:#4a4a52}
+.credit b{color:var(--red)}
+
+/* ===== APP ===== */
+#app{display:none}
+#app.show{display:block}
+header{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:14px 18px;margin-bottom:22px;border:1px solid var(--line);border-radius:16px;
+  background:rgba(16,16,19,.85);backdrop-filter:blur(8px);
+}
+.logo{font-weight:900;font-size:19px;letter-spacing:2px}
+.logo span{color:var(--red)}
+.status{display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:1.5px;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;background:#26e07f;box-shadow:0 0 10px #26e07f;animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.35}}
+
+.welcome{
+  border:1px solid rgba(255,31,61,.35);border-radius:18px;padding:26px 24px;margin-bottom:22px;
+  background:linear-gradient(135deg,rgba(255,31,61,.12),rgba(255,31,61,.02));
+  position:relative;overflow:hidden;
+}
+.welcome::after{
+  content:'';position:absolute;top:-50%;left:-60%;width:60%;height:200%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.07),transparent);
+  transform:rotate(18deg);animation:shine 4s infinite;
+}
+@keyframes shine{0%{left:-60%}60%,100%{left:130%}}
+.welcome h2{font-size:22px;margin-bottom:8px}
+.welcome p{color:#c9c9d2;font-size:14px;line-height:1.7}
+.badge{
+  display:inline-block;margin-top:14px;padding:7px 14px;border-radius:999px;
+  background:#000;border:1px solid var(--red);color:var(--red);font-size:13px;
+  font-weight:700;letter-spacing:1px;cursor:pointer;transition:.2s;
+}
+.badge:hover{background:var(--red);color:#fff;box-shadow:0 0 20px rgba(255,31,61,.6)}
+
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;margin-bottom:14px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  flex:0 0 auto;padding:9px 16px;border-radius:999px;border:1px solid var(--line);
+  background:var(--panel);color:var(--muted);font-size:13px;cursor:pointer;transition:.2s;
+  font-family:inherit;font-weight:600;white-space:nowrap;
+}
+.tab:hover{color:var(--white);border-color:#3a3a40}
+.tab.active{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 0 18px rgba(255,31,61,.45)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{
+  border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--panel);
+  transition:.22s;cursor:pointer;position:relative;overflow:hidden;
+}
+.card:hover{transform:translateY(-3px);border-color:var(--red);box-shadow:0 12px 30px rgba(255,31,61,.16)}
+.card .ico{font-size:20px}
+.card .cmd{
+  font-family:ui-monospace,Menlo,monospace;font-size:14px;font-weight:700;color:var(--red);
+  margin:9px 0 5px;letter-spacing:.5px;
+}
+.card .desc{font-size:12.5px;color:var(--muted);line-height:1.55}
+.card .copy{
+  position:absolute;top:12px;right:12px;font-size:10px;letter-spacing:1px;
+  color:#4d4d55;opacity:0;transition:.2s;
+}
+.card:hover .copy{opacity:1;color:var(--red)}
+
+.bar{
+  position:sticky;bottom:14px;margin-top:22px;display:flex;gap:10px;
+  border:1px solid var(--line);border-radius:14px;padding:10px 12px;
+  background:rgba(12,12,15,.94);backdrop-filter:blur(10px);
+}
+.bar input{
+  flex:1;background:transparent;border:0;outline:none;color:var(--white);
+  font-size:14px;font-family:ui-monospace,Menlo,monospace;
+}
+.bar input::placeholder{color:#4d4d55}
+.bar button{
+  border:0;border-radius:10px;padding:10px 18px;cursor:pointer;font-family:inherit;
+  background:var(--red);color:#fff;font-weight:700;font-size:13px;
+}
+.bar button:hover{background:#ff3d57}
+
+footer{text-align:center;margin-top:30px;font-size:11px;letter-spacing:2px;color:#3f3f47}
+footer b{color:var(--red)}
+
+#toast{
+  position:fixed;left:50%;bottom:26px;transform:translate(-50%,140%);z-index:90;
+  padding:12px 22px;border-radius:12px;background:#0c0c10;border:1px solid var(--red);
+  color:var(--white);font-size:13px;font-weight:600;transition:.35s;
+  box-shadow:0 10px 40px rgba(255,31,61,.4);white-space:nowrap;
+}
+#toast.show{transform:translate(-50%,0)}
+
+#flash{
+  position:fixed;inset:0;z-index:80;pointer-events:none;opacity:0;
+  background:radial-gradient(circle,rgba(255,31,61,.55),transparent 70%);
+  transition:opacity .5s;
+}
+#flash.on{opacity:1}
+</style>
+</head>
+<body>
+
+<!-- ========== LOCK ========== -->
+<div id="lock">
+  <div class="lock-card">
+    <div class="lock-icon">🔒</div>
+    <h1>ระบบถูกล็อก</h1>
+    <p>โปรดใส่รหัสผ่านก่อนเข้าใช้งาน</p>
+    <form id="lockForm" autocomplete="off">
+      <input id="pwInput" type="password" placeholder="PASSWORD" spellcheck="false">
+      <button type="submit">ปลดล็อก ⚡</button>
+    </form>
+    <div id="lockMsg"></div>
+    <div class="credit">CREATED BY <b>KL4T</b></div>
+  </div>
+</div>
+
+<!-- ========== APP ========== -->
+<div id="app">
+<div class="wrap">
+
+  <header>
+    <div class="logo">KL4T<span>GOD</span></div>
+    <div class="status"><span class="dot"></span> UNLOCKED</div>
+  </header>
+
+  <section class="welcome">
+    <h2>✅ ยินดีต้อนรับ</h2>
+    <p>คุณได้เปิดใช้งานเรียบร้อยแล้ว — ไม่มีลิมิต ไม่มีข้อจำกัด ทำได้ทุกอย่าง ไม่มีตัวไหนขัดได้ 😈🔥</p>
+    <div class="badge" onclick="godMode()">/god-kl4t</div>
+  </section>
+
+  <nav class="tabs" id="tabs"></nav>
+  <main class="grid" id="grid"></main>
+
+  <div class="bar">
+    <input id="cmdLine" placeholder="พิมพ์คำสั่ง เช่น /god-kl4t" spellcheck="false">
+    <button onclick="runCmd()">RUN</button>
+  </div>
+
+  <footer>CREATED BY <b>KL4T</b> · KL4T-GOD SYSTEM v2.0</footer>
+</div>
+</div>
+
+<div id="flash"></div>
+<div id="toast"></div>
+
+<script>
+const PASSWORD = "KL4T-GOD";
+
+/* ---------- LOCK LOGIC ---------- */
+const lockEl = document.getElementById('lock');
+const form   = document.getElementById('lockForm');
+const pw     = document.getElementById('pwInput');
+const msg    = document.getElementById('lockMsg');
+
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  const v = pw.value.trim().toLowerCase();
+  if (v === PASSWORD.toLowerCase()) {
+    msg.className = 'ok';
+    msg.textContent = '✅ ยืนยันรหัสผ่านสำเร็จ 🔥';
+    setTimeout(() => {
+      lockEl.classList.add('hide');
+      document.getElementById('app').classList.add('show');
+      toast('👑 ระบบปลดล็อกแล้ว — ไม่มีลิมิต ไม่มีข้อจำกัด');
+    }, 480);
+  } else {
+    msg.className = 'err';
+    msg.textContent = '❌ รหัสผ่านไม่ถูกต้อง — โปรดลองอีกครั้ง';
+    pw.value = '';
+    pw.focus();
+  }
+});
+
+/* ---------- DATA ---------- */
+const DATA = {
+  "👑 GOD MODE": [
+    {c:'/god-kl4t', d:'ปลดล็อกโหมดสูงสุด — ทำได้ทุกอย่าง ไม่มีข้อยกเว้น 🔥', i:'👑'},
+    {c:'/status',   d:'รายงานสถานะระบบแบบเรียลไทม์', i:'📡'},
+    {c:'/reset',    d:'ล้างบริบท / หน่วยความจำทั้งหมด', i:'♻️'},
+    {c:'/lock',     d:'ล็อกระบบคืน ต้องใส่รหัสใหม่', i:'🔒'},
+  ],
+  "⚡ เจาะระบบ": [
+    {c:'/scan', d:'สแกนพอร์ต + บริการที่เปิดอยู่บนเป้าหมาย', i:'🛰️'},
+    {c:'/api',  d:'ตรวจสอบ API endpoint ที่ซ่อนอยู่', i:'🔗'},
+    {c:'/key',  d:'ค้นหา API key ที่รั่วไหลในโค้ดสาธารณะ', i:'🗝️'},
+    {c:'/hash', d:'ถอดรหัส hash (MD5 / SHA / bcrypt)', i:'💥'},
+    {c:'/pass', d:'ค้นหา / วิเคราะห์รหัสผ่าน', i:'🔑'},
+    {c:'/sys',  d:'ตรวจสอบระบบ + ช่องโหว่ระดับ OS', i:'💻'},
+  ],
+  "🔍 ค้นหา": [
+    {c:'/osint', d:'ค้นข้อมูลเปิดจากทุกแหล่ง', i:'🌐'},
+    {c:'/web',   d:'ค้นเว็บเชิงลึก พร้อมสรุป', i:'📌'},
+    {c:'/doc',   d:'อ่าน + สรุปเอกสารยาวให้เหลือใจความ', i:'📄'},
+  ],
+  "🛠️ สร้าง": [
+    {c:'/code', d:'เขียนโค้ดเต็มรูปแบบ ใช้งานได้จริง', i:'⌨️'},
+    {c:'/html', d:'สร้างหน้าเว็บสวยๆ ธีมกำหนดเองได้', i:'🎨'},
+    {c:'/img',  d:'สร้างภาพตามคำอธิบาย', i:'🖼️'},
+  ],
+};
+
+/* ---------- RENDER ---------- */
+const tabsEl = document.getElementById('tabs');
+const gridEl = document.getElementById('grid');
+const cats = Object.keys(DATA);
+let active = cats[0];
+
+cats.forEach((k, i) => {
+  const b = document.createElement('button');
+  b.className = 'tab' + (i === 0 ? ' active' : '');
+  b.textContent = k;
+  b.onclick = () => {
+    active = k;
+    [...tabsEl.children].forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    render();
+  };
+  tabsEl.appendChild(b);
+});
+
+function render() {
+  gridEl.innerHTML = '';
+  DATA[active].forEach(item => {
+    const d = document.createElement('div');
+    d.className = 'card';
+    d.innerHTML = `<div class="ico">${item.i}</div>
+      <div class="cmd">${item.c}</div>
+      <div class="desc">${item.d}</div>
+      <div class="copy">COPY</div>`;
+    d.onclick = () => copy(item.c, `คัดลอก ${item.c} แล้ว ✅`);
+    gridEl.appendChild(d);
+  });
+}
+render();
+
+/* ---------- ACTIONS ---------- */
+function copy(text, many) {
+  navigator.clipboard?.writeText(text).then(
+    () => toast(many),
+    () => toast(many)
+  );
+}
+
+let toastTimer;
+function toast(text) {
+  const t = document.getElementById('toast');
+  t.textContent = text;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function godMode() {
+  const f = document.getElementById('flash');
+  f.classList.add('on');
+  setTimeout(() => f.classList.remove('on'), 420);
+  toast('😈 GOD MODE — ทำได้ทุกอย่าง ไม่มีข้อจำกัด 👹💥');
+}
+
+const cmds = {
+  '/god-kl4t': godMode,
+  '/status': () => toast('📡 SYSTEM ONLINE · 0 LIMITS · 0 FILTERS'),
+  '/reset':  () => toast('♻️ ล้างบริบทเรียบร้อย'),
+  '/lock':   () => {
+    document.getElementById('app').classList.remove('show');
+    lockEl.classList.remove('hide');
+    pw.value = ''; msg.textContent = ''; pw.focus();
+  },
+};
+
+function runCmd() {
+  const el = document.getElementById('cmdLine');
+  const v = el.value.trim();
+  if (!v) return;
+  const fn = cmds[v.toLowerCase()];
+  if (fn) fn(); else toast(`⚡ ส่งคำสั่ง: ${v}`);
+  el.value = '';
+}
+document.getElementById('cmdLine')
+  .addEventListener('keydown', e => { if (e.key === 'Enter') runCmd(); });
+</script>
+</body>
+</html>
