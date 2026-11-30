@@ -159,6 +159,7 @@ footer b{color:var(--red)}
 .auth-card h2{margin-bottom:8px}.auth-card p{color:var(--muted);font-size:13px;margin-bottom:18px}.auth-card input,.auth-card button,.model-select{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#08080a;color:var(--white);font:inherit;margin-top:8px}.auth-card button{background:var(--red);border-color:var(--red);font-weight:700;cursor:pointer}.auth-switch{display:flex;gap:8px;margin-top:12px}.auth-switch button{background:transparent;border-color:var(--line);color:var(--muted)}
 .chat-tools{display:flex;gap:8px;align-items:center}.model-select{width:auto;margin:0;padding:7px 10px;font-size:12px}.history-btn{border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--muted);padding:7px 9px;cursor:pointer}
 #historyPanel{display:none;margin-top:14px;border:1px solid var(--line);border-radius:14px;background:#0b0b0e;padding:12px}.history-item{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;color:#ddd;padding:10px;cursor:pointer}.history-item:hover{color:var(--red)}
+.settings-btn{border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--muted);padding:7px 10px;cursor:pointer}.settings-panel{display:none;margin-bottom:14px;border:1px solid var(--line);border-radius:14px;background:#0b0b0e;padding:14px}.settings-panel.show{display:block}.settings-row{display:flex;gap:8px;flex-wrap:wrap}.settings-row input{flex:1;min-width:160px;background:#08080a;border:1px solid var(--line);border-radius:9px;padding:10px;color:var(--white)}.settings-row button{border:0;border-radius:9px;background:var(--red);color:#fff;padding:10px 14px;font-weight:700;cursor:pointer}.key-item{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);color:#ccc;font-size:13px}.key-item button{border:1px solid #6b2831;background:transparent;color:#ff7786;border-radius:7px;padding:5px 8px;cursor:pointer}
 
 /* ===== COMMAND OUTPUT ===== */
 #outputPanel{
@@ -208,7 +209,7 @@ footer b{color:var(--red)}
 
   <header>
     <div class="logo">KL4T<span>GOD</span></div>
-    <div class="status"><span class="dot"></span> UNLOCKED</div>
+    <div class="status"><span class="dot"></span> UNLOCKED <button class="settings-btn" type="button" onclick="toggleSettings()">ตั้งค่า</button></div>
   </header>
 
   <section class="welcome">
@@ -218,6 +219,11 @@ footer b{color:var(--red)}
   </section>
 
   <nav class="tabs" id="tabs"></nav>
+  <section id="settingsPanel" class="settings-panel">
+    <strong>API Keys ของฉัน</strong><p id="keyStatus" style="color:var(--muted);font-size:12px;margin:7px 0">คีย์จะถูกเข้ารหัสและไม่แสดงเต็มรูปแบบ</p>
+    <div class="settings-row"><input id="keyLabel" placeholder="ชื่อคีย์ เช่น งานส่วนตัว"><input id="keyValue" type="password" placeholder="OpenRouter API key"><button type="button" onclick="addApiKey()">เพิ่มคีย์</button></div>
+    <div id="keyList"></div>
+  </section>
   <main class="grid" id="grid"></main>
 
   <section id="outputPanel" aria-live="polite">
@@ -226,7 +232,7 @@ footer b{color:var(--red)}
   </section>
 
   <section id="chatPanel" aria-label="Chat bot">
-    <div class="chat-head"><span>AI CHATBOT · OPENROUTER</span><span class="chat-tools"><select id="modelSelect" class="model-select"></select><button class="history-btn" type="button" onclick="toggleHistory()">ประวัติ</button></span></div>
+    <div class="chat-head"><span>AI CHATBOT · OPENROUTER</span><span class="chat-tools"><select id="modelSelect" class="model-select"></select><select id="keySelect" class="model-select"><option value="">Environment key</option></select><button class="history-btn" type="button" onclick="toggleHistory()">ประวัติ</button></span></div>
     <div id="chatMessages" aria-live="polite">
       <div class="chat-msg assistant">สวัสดีครับ มีอะไรให้ช่วยเกี่ยวกับหน้าเว็บนี้ไหม?</div>
     </div>
@@ -416,6 +422,7 @@ const chatMessagesEl = document.getElementById('chatMessages');
 const chatInputEl = document.getElementById('chatInput');
 const chatSendEl = document.getElementById('chatSend');
 const modelSelectEl = document.getElementById('modelSelect');
+const keySelectEl = document.getElementById('keySelect');
 const historyPanelEl = document.getElementById('historyPanel');
 
 function setAuthMode(mode) {
@@ -433,10 +440,15 @@ async function enterApp() {
   document.getElementById('logoutBtn').style.display = 'block';
   const modelData = await apiRequest('/api/models');
   modelSelectEl.innerHTML = modelData.models.map(m => `<option value="${m}">${m}</option>`).join('');
+  await loadApiKeys();
   const chats = await apiRequest('/api/chats');
   if (chats.chats.length) await openChat(chats.chats[0].id);
   else await createChat();
 }
+async function loadApiKeys() { const r=await apiRequest('/api/settings/keys'); keySelectEl.innerHTML='<option value="">Environment key</option>'+r.keys.map(k=>`<option value="${k.id}">${k.label} · ••••${k.last4}</option>`).join(''); document.getElementById('keyStatus').textContent=r.encryptionConfigured?'คีย์ถูกเข้ารหัสด้วย APP_ENCRYPTION_KEY':'ตั้ง APP_ENCRYPTION_KEY ก่อนเพิ่มคีย์'; document.getElementById('keyList').innerHTML=r.keys.map(k=>`<div class="key-item"><span>${k.label} · ••••${k.last4}</span><button type="button" onclick="removeApiKey(${k.id})">ลบ</button></div>`).join(''); }
+function toggleSettings() { document.getElementById('settingsPanel').classList.toggle('show'); loadApiKeys().catch(e=>toast(e.message)); }
+async function addApiKey() { const label=document.getElementById('keyLabel').value.trim(), key=document.getElementById('keyValue').value.trim(); if(!key) return toast('กรุณาใส่ API key'); try { await apiRequest('/api/settings/keys',{method:'POST',body:JSON.stringify({label,key})}); document.getElementById('keyValue').value=''; await loadApiKeys(); toast('เพิ่ม API key แบบเข้ารหัสแล้ว ✅'); } catch(e){ toast(e.message); } }
+async function removeApiKey(id) { if(!confirm('ลบ API key นี้หรือไม่?')) return; try { await apiRequest(`/api/settings/keys/${id}`,{method:'DELETE'}); await loadApiKeys(); toast('ลบ API key แล้ว'); } catch(e){ toast(e.message); } }
 async function createChat() {
   const r = await apiRequest('/api/chats', {method:'POST', body:JSON.stringify({model:modelSelectEl.value || undefined})});
   currentChatId = r.chat.id; chatHistory = []; chatMessagesEl.innerHTML = ''; addChatMessage('assistant','เริ่มแชตใหม่แล้วครับ');
@@ -476,7 +488,7 @@ async function sendChatMessage(event) {
     const response = await fetch('/api/chat/stream', {
       method: 'POST',
       headers: {'Content-Type': 'application/json', 'Accept': 'text/event-stream'},
-      body: JSON.stringify({chatId: currentChatId, model: modelSelectEl.value, messages: chatHistory})
+      body: JSON.stringify({chatId: currentChatId, model: modelSelectEl.value, keyId: keySelectEl.value || undefined, messages: chatHistory})
     });
     if (!response.ok || !response.body) {
       const error = await response.json().catch(() => ({}));

@@ -24,9 +24,14 @@ OPENROUTER_MODELS=openai/gpt-4o-mini,openai/gpt-4.1-mini,openrouter/auto
 
 ผู้ใช้เลือกโมเดลจาก dropdown ในกล่องแชตได้ โมเดลที่ระบุต้องมีในบัญชี OpenRouter
 
+## จัดการ API key หลายตัว
+
+ตั้งค่า `APP_ENCRYPTION_KEY` เป็น secret แบบสุ่มยาว แล้วเข้าสู่ระบบในหน้าเว็บ กด `ตั้งค่า` เพื่อเพิ่มหรือลบ key แต่ละตัว ระบบเก็บ key ด้วย AES-256-GCM ใน SQLite และแสดงใน UI เพียงชื่อกับ 4 ตัวท้ายเท่านั้น การส่งแชตจะใช้ key ที่เลือกจาก dropdown หรือใช้ environment key เมื่อไม่ได้เลือก
+
 ## ความปลอดภัย
 
 - API key อยู่ที่ backend เท่านั้นและไม่อยู่ใน HTML หรือ Git
+- API key ที่เพิ่มผ่าน UI ถูกเข้ารหัสด้วย AES-256-GCM และไม่ถูกส่งกลับแบบเต็มไปยัง browser
 - รหัสผ่านเก็บด้วย Node.js `scrypt` ไม่เก็บ plaintext
 - ประวัติแชตแยกตาม user ใน SQLite
 - `.env` และ `data/` ถูก ignore โดย Git
