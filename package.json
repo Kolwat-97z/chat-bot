@@ -1,0 +1,8 @@
+{
+  "name": "kl4t-chatbot",
+  "version": "2.0.0",
+  "private": true,
+  "description": "KL4T chatbot with SQLite auth, chat history and multiple OpenRouter models",
+  "scripts": {"start":"node server.js","dev":"node --watch server.js"},
+  "engines": {"node": ">=22"}
+}

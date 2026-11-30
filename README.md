@@ -1,1 +1,45 @@
-# chat-bot
+# KL4T Chatbot
+
+เว็บแชตภาษาไทยที่ใช้ OpenRouter รองรับหลายโมเดล, streaming response, สมัครสมาชิก/เข้าสู่ระบบ, SQLite chat history และ UI ธีมดำ-แดง
+
+## เริ่มใช้งาน
+
+ต้องใช้ Node.js 22 ขึ้นไป เพราะใช้ `node:sqlite` แบบ built-in
+
+```bash
+cp .env.example .env
+# ใส่ OPENROUTER_API_KEY ใน .env
+node server.js
+```
+
+เปิด `http://localhost:3000/` แล้วปลดล็อกหน้าเว็บ จากนั้นสมัครสมาชิกหรือเข้าสู่ระบบ
+
+## ตั้งค่าหลายโมเดล
+
+แก้ `OPENROUTER_MODELS` เป็นรายการคั่นด้วย comma เช่น:
+
+```env
+OPENROUTER_MODELS=openai/gpt-4o-mini,openai/gpt-4.1-mini,openrouter/auto
+```
+
+ผู้ใช้เลือกโมเดลจาก dropdown ในกล่องแชตได้ โมเดลที่ระบุต้องมีในบัญชี OpenRouter
+
+## ความปลอดภัย
+
+- API key อยู่ที่ backend เท่านั้นและไม่อยู่ใน HTML หรือ Git
+- รหัสผ่านเก็บด้วย Node.js `scrypt` ไม่เก็บ plaintext
+- ประวัติแชตแยกตาม user ใน SQLite
+- `.env` และ `data/` ถูก ignore โดย Git
+- ใช้เฉพาะสไตล์ที่ปลอดภัยจาก `kl4t-prompt-ai_full` เช่น ภาษาไทย โทนกระชับ และชื่อแบรนด์ โดยไม่ใช้คำสั่งที่พยายามปิดการป้องกัน
+
+## API หลัก
+
+- `POST /api/auth/register`
+- `POST /api/auth/login`
+- `POST /api/auth/logout`
+- `GET /api/auth/me`
+- `GET /api/models`
+- `GET /api/chats`
+- `GET /api/chats/:id/messages`
+- `POST /api/chats`
+- `POST /api/chat/stream`
